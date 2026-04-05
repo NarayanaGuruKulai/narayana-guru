@@ -158,3 +158,16 @@ export const protectedProcedure = t.procedure
       },
     });
   });
+
+/**
+ * Admin procedure
+ *
+ * If you want a query or mutation to ONLY be accessible to admins, use this.
+ */
+export const adminProcedure = protectedProcedure
+  .use(({ ctx, next }) => {
+    if (ctx.session.user.role !== "admin") {
+      throw new TRPCError({ code: "UNAUTHORIZED", message: "Admin access required" });
+    }
+    return next({ ctx });
+  });
