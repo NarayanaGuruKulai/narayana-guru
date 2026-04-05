@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { UploadDropzone } from "tailwind.config";
+import { UploadDropzone } from "~/utils/uploadthing";
 
 interface UploadComponentProps {
   onUploadComplete: (uploadKey: string) => void; // Define the prop type

@@ -1,9 +1,9 @@
-import { createTRPCRouter,publicProcedure, protectedProcedure } from '~/server/api/trpc';
+import { createTRPCRouter,publicProcedure, adminProcedure } from '~/server/api/trpc';
 import { z } from 'zod';
 
 export const committeeRouter = createTRPCRouter({
   // Add Committee Core
-  addCommitteeCore: protectedProcedure
+  addCommitteeCore: adminProcedure
     .input(
       z.object({
         Post: z.string().min(1, 'Post is required'),
@@ -32,7 +32,7 @@ export const committeeRouter = createTRPCRouter({
   }),
 
   // Add Committee Member
-  addCommitteeMember: protectedProcedure
+  addCommitteeMember: adminProcedure
   .input(
     z.object({
       Name: z.string().min(1, 'Name is required'),
@@ -60,7 +60,7 @@ export const committeeRouter = createTRPCRouter({
   }),
 
   // Delete Committee Core
-  deleteCommitteeCore: protectedProcedure
+  deleteCommitteeCore: adminProcedure
     .input(z.object({ id: z.number().min(1, 'ID is required') }))
     .mutation(async ({ ctx, input }) => {
       await ctx.db.committeeCore.delete({
@@ -70,7 +70,7 @@ export const committeeRouter = createTRPCRouter({
     }),
 
   // Delete Committee Member
-  deleteCommitteeMember: protectedProcedure
+  deleteCommitteeMember: adminProcedure
     .input(z.object({ id: z.number().min(1, 'ID is required') }))
     .mutation(async ({ ctx, input }) => {
       await ctx.db.committeeMembers.delete({
@@ -79,7 +79,7 @@ export const committeeRouter = createTRPCRouter({
       return { message: 'Committee Member deleted successfully' };
     }),
 
-    updateCommitteeCore: protectedProcedure
+    updateCommitteeCore: adminProcedure
     .input(
       z.object({
         id: z.number().min(1, 'ID is required'),
@@ -98,7 +98,7 @@ export const committeeRouter = createTRPCRouter({
       });
       return updatedCommitteeCore;
     }),
-    updateCommitteeCorewithPhoto: protectedProcedure
+    updateCommitteeCorewithPhoto: adminProcedure
     .input(
       z.object({
         id: z.number().min(1, 'ID is required'),
@@ -121,7 +121,7 @@ export const committeeRouter = createTRPCRouter({
       return updatedCommitteeCore;
     }),
 
-    updateCommittee: protectedProcedure
+    updateCommittee: adminProcedure
     .input(
       z.object({
         id: z.number().min(1, 'ID is required'),
@@ -139,7 +139,7 @@ export const committeeRouter = createTRPCRouter({
       return updatedCommitteeCore;
     }),
 
-    updateCommitteeWithPhoto: protectedProcedure
+    updateCommitteeWithPhoto: adminProcedure
     .input(
       z.object({
         id: z.number().min(1, 'ID is required'),
@@ -158,7 +158,7 @@ export const committeeRouter = createTRPCRouter({
       return updatedCommitteeCore;
     }),
 
-    deleteMember: protectedProcedure
+    deleteMember: adminProcedure
     .input(
       z.object({
         id: z.number().min(1, "Image ID is required"), // ID of the image to delete
@@ -172,7 +172,7 @@ export const committeeRouter = createTRPCRouter({
       return { message: "Image deleted successfully" };
     }),
 
-    deleteCore: protectedProcedure
+    deleteCore: adminProcedure
     .input(
       z.object({
         id: z.number().min(1, "Image ID is required"), // ID of the image to delete

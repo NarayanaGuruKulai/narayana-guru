@@ -1,9 +1,14 @@
 import React, { useState } from 'react';
 import { api } from '~/utils/api';
-import toast from 'react-hot-toast';
+import { toast } from 'sonner';
 import UploadComponent from '../UploadComponent';
 import Image from 'next/image';
 import { MdDelete } from 'react-icons/md';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/components/ui/table";
+import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "~/components/ui/dialog";
+import { ScrollArea } from "~/components/ui/scroll-area";
 
 interface CommitteeCoreItem {
   id: number;
@@ -18,6 +23,7 @@ const CommitteeCore: React.FC = () => {
   const deleteCore = api.committee.deleteCore.useMutation();
   const updateCommitteeCorewithPhoto = api.committee.updateCommitteeCorewithPhoto.useMutation();
   const { data: committeeCore, isLoading: committeeCoreLoading, isError: committeeCoreError, refetch } = api.committee.getAllCommitteeCore.useQuery<CommitteeCoreItem[]>();
+  
   const [uploadUrl, setUploadUrl] = useState<string>('');
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
@@ -26,33 +32,27 @@ const CommitteeCore: React.FC = () => {
   const [currentId, setCurrentId] = useState<number | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeletePopupOpen, setIsDeletePopupOpen] = useState(false);
-  const [selectedMemberId, setSelectedMemberId] = useState<number | null>(null); 
-  const toastStyle = {
-    style: {
-      borderRadius: '10px',
-      background: 'black',
-      color: 'white',
-    },
-  };
+  const [selectedMemberId, setSelectedMemberId] = useState<number | null>(null);
 
   const handleAddClick = () => {
     setIsPopupOpen(true);
-    setIsEditMode(false); // Reset to add mode
+    setIsEditMode(false);
     setPost('');
     setName('');
     setCurrentId(null);
-    setUploadUrl(''); // Clear the upload URL when adding a new entry
+    setUploadUrl('');
   };
 
   const handleUploadComplete = (url: string) => {
-    setUploadUrl(url); // Update the URL when the image upload is complete
+    setUploadUrl(url);
+    toast.success("Photo uploaded successfully");
   };
 
-  const handleRowDoubleClick = (id: number, post: string, name: string) => {
+  const handleRowDoubleClick = (id: number, mPost: string, mName: string) => {
     setIsPopupOpen(true);
     setIsEditMode(true);
-    setPost(post);
-    setName(name);
+    setPost(mPost);
+    setName(mName);
     setCurrentId(id);
     setUploadUrl('');
   };
@@ -63,8 +63,9 @@ const CommitteeCore: React.FC = () => {
     setPost('');
     setName('');
     setCurrentId(null);
-    setUploadUrl(''); // Clear the state on close
+    setUploadUrl('');
   };
+
   const handleDeleteClick = (id: number) => {
     setSelectedMemberId(id);
     setIsDeletePopupOpen(true);
@@ -72,174 +73,129 @@ const CommitteeCore: React.FC = () => {
 
   const handleDeleteConfirm = async () => {
     if (!selectedMemberId) return;
-
     try {
       await deleteCore.mutateAsync({ id: selectedMemberId });
-      toast.success('Image deleted successfully', toastStyle);
-      setSelectedMemberId(null);
+      toast.success('Member removed successfully');
       setIsDeletePopupOpen(false);
       void refetch();
     } catch {
-      toast.error('Failed to delete the Image', toastStyle);
+      toast.error('Failed to delete member');
     }
   };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     if (!post || !name) {
-      toast.error('Please fill in all fields and upload an image.', toastStyle);
+      toast.error('Please fill in all fields.');
       return;
     }
     setIsSubmitting(true);
     try {
       if (isEditMode && currentId !== null) {
-        if(!uploadUrl)
-        {
-          // Update existing committee core
-          const result = await updateCommitteeCore.mutateAsync({ id: currentId, Post: post, Name: name});
-          console.log('Committee Core updated:', result);
-          toast.success('Committee Core Updated');
+        if (!uploadUrl) {
+          await updateCommitteeCore.mutateAsync({ id: currentId, Post: post, Name: name });
+        } else {
+          await updateCommitteeCorewithPhoto.mutateAsync({ id: currentId, Post: post, Name: name, imagePath: uploadUrl });
         }
-        else
-        {
-          const result = await updateCommitteeCorewithPhoto.mutateAsync({ id: currentId, Post: post, Name: name, imagePath: uploadUrl ?? null});
-          console.log('Committee Core updated:', result);
-          toast.success('Committee Core Updated');
-        }
+        toast.success('Committee Core Updated');
       } else {
-        // Add new committee core
-        const result = await addCommitteeCore.mutateAsync({ Post: post, Name: name, imagePath: uploadUrl ?? null});
-        console.log('Committee Core added:', result);
+        await addCommitteeCore.mutateAsync({ Post: post, Name: name, imagePath: uploadUrl || null });
         toast.success('Committee Core Added');
       }
-
-      // Close the popup and reset form
-      setIsPopupOpen(false);
-      setPost('');
-      setName('');
-      setUploadUrl('');
+      handlePopupClose();
       void refetch();
     } catch {
-      toast.error('Error saving Committee Core', toastStyle);
-    }
-     finally {
+      toast.error('Error saving Committee Core');
+    } finally {
       setIsSubmitting(false);
-     }
+    }
   };
 
   return (
-    <div className="p-4">
-      <h2 className="flex justify-center w-full text-2xl text-bold mb-8 py-5 text-center">ಮುಖ್ಯ ಸಮಿತಿ ನಿರ್ವಹಣೆ</h2>
-      <div className="mb-4 flex gap-2 flex-wrap justify-center">
-        <button onClick={handleAddClick} className="p-2 border border-slate-700 rounded-xl w-52 text-white h-12 bg-black font-BebasNeue">
-          ಮುಖ್ಯ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ
-        </button>
+    <div className="flex-1 space-y-4 animate-in fade-in slide-in-from-left-4 duration-500">
+      <div className="flex items-center justify-between bg-black/20 p-4 rounded-xl border border-white/5">
+        <h3 className="text-lg font-bold text-orange-400">ಮುಖ್ಯ ಸಮಿತಿ (Core Committee)</h3>
+        <Button onClick={handleAddClick} size="sm" className="bg-orange-500 hover:bg-orange-600 text-white font-bold">
+          ಸೇರಿಸಿ (Add)
+        </Button>
       </div>
 
-      {committeeCoreLoading ? (
-        <div>ಲೋಡ್ ಆಗುತ್ತಿದೆ...</div>
-      ) : committeeCoreError ? (
-        <div>ಸಮಿತಿ ಸದಸ್ಯರನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ</div>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="min-w-full border border-gray-300">
-            <thead className="bg-white">
-              <tr>
-                <th className="text-black border py-2 px-4 border-b border-slate-700 text-center">ಫೋಟೋ</th>
-                <th className="text-black border py-2 px-4 border-b border-slate-700 text-center">ಪದನಾಮ</th>
-                <th className="text-black border py-2 px-4 border-b border-slate-700 text-center">ಹೆಸರು</th>
-                <th className="text-black border py-2 px-4 border-b border-slate-700 text-center">ಅಳಿಸಿ</th>
-              </tr>
-            </thead>
-            <tbody>
-              {committeeCore?.map((item) => (
-                <tr
-                  key={item.id}
-                  className="hover:bg-gray-50 hover:text-black"
-                  onDoubleClick={() => handleRowDoubleClick(item.id, item.Post, item.Name)}
-                >
-                  <td className="py-2 px-4 border-b border-slate-700 text-center">
-                    <Image
-                      src={item.photo}
-                      alt={item.photo}
-                      width={25}
-                      height={25}
-                      className="h-28 w-28 object-cover"
-                    />
-                  </td>
-                  <td className="py-2 px-4 border-b border-slate-700 text-center">{item.Post}</td>
-                  <td className="py-2 px-4 border-b border-slate-700 text-center">{item.Name}</td>
-                  <td className="py-2 px-4 border-b border-slate-700 text-center">
-                    <button
-                      onClick={() => handleDeleteClick(item.id)}
-                      className="bg-red-500 text-white px-3 py-1 rounded"
-                    >
-                      <MdDelete/>
-                    </button>
-                  </td>
-                </tr>
+      <div className="rounded-xl border border-white/10 bg-black/20 backdrop-blur-xs overflow-hidden">
+        <ScrollArea className="h-[500px]">
+          <Table>
+            <TableHeader className="bg-black/40 sticky top-0 z-10">
+              <TableRow className="border-b-white/10 hover:bg-transparent">
+                <TableHead className="text-gray-300 text-center w-24">ಫೋಟೋ</TableHead>
+                <TableHead className="text-gray-300">ಪದನಾಮ (Post)</TableHead>
+                <TableHead className="text-gray-300">ಹೆಸರು (Name)</TableHead>
+                <TableHead className="text-gray-300 text-center w-16">Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {committeeCoreLoading ? (
+                <TableRow><TableCell colSpan={4} className="text-center p-8 text-gray-500">Loading...</TableCell></TableRow>
+              ) : committeeCore?.map((item) => (
+                <TableRow key={item.id} className="border-b border-white/5 hover:bg-white/5 transition-colors cursor-pointer" onDoubleClick={() => handleRowDoubleClick(item.id, item.Post, item.Name)}>
+                  <TableCell className="p-3">
+                    <div className="w-16 h-16 mx-auto overflow-hidden rounded-full border-2 border-white/10 shadow-lg">
+                      <Image src={item.photo} alt={item.Name} width={64} height={64} className="object-cover w-full h-full" />
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-orange-300 font-medium text-xs sm:text-sm">{item.Post}</TableCell>
+                  <TableCell className="text-white font-bold text-xs sm:text-sm">{item.Name}</TableCell>
+                  <TableCell className="text-center">
+                    <Button variant="ghost" size="icon" onClick={() => handleDeleteClick(item.id)} className="text-red-400 hover:text-red-500 hover:bg-red-500/10">
+                      <MdDelete className="h-5 w-5" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              {committeeCore?.length === 0 && (
+                <TableRow><TableCell colSpan={4} className="text-center p-8 text-gray-500">No core members found</TableCell></TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </ScrollArea>
+      </div>
 
-      {isPopupOpen && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 backdrop-blur z-50">
-          <div className="bg-black p-10 rounded-3xl shadow-lg relative text-center w-96">
-            <h2 className="text-xl font-bold text-white mb-4">
-              {isEditMode ? 'ಮುಖ್ಯ ಸದಸ್ಯರನ್ನು ಬದಲಿಸಿ' : 'ಮುಖ್ಯ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ'}
-            </h2>
-            <button onClick={handlePopupClose} className="absolute top-4 right-6 text-2xl text-white p-5">
-              &times;
-            </button>
-            <form onSubmit={handleSubmit}>
-              <label className="block mt-5 mb-2 text-white text-left">ಪದನಾಮ:</label>
-              <input
-                type="text"
-                value={post}
-                onChange={(e) => setPost(e.target.value)}
-                className="block w-full mb-4 p-2 rounded-md text-black"
-                required
-              />
-              <label className="block mt-5 mb-2 text-white text-left">ಹೆಸರು:</label>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="block w-full mb-4 p-2 rounded-md text-black"
-                required
-              />
-              <UploadComponent onUploadComplete={handleUploadComplete} resetUpload={() => setUploadUrl('')} />
-              <button type="submit" 
-              className="w-full bg-blue-600 text-white p-2 my-2 rounded"
-              disabled={isSubmitting}
-              >
-              {isEditMode ? 'ಅಪ್‌ಡೇಟ್' : (isSubmitting ? 'ಸಮರ್ಪಿಸುತ್ತಿದೆ...' : 'ಸಮರ್ಪಿಸಿ')}
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
-      {isDeletePopupOpen && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 backdrop-blur z-50">
-          <div className="bg-black p-6 rounded shadow-lg text-center">
-            <p className="mb-4">ನೀವು ಅತಿಕ್ರಮಿಸಲು ಇಚ್ಛಿಸುತ್ತಿದ್ದೀರಾ?</p>
-            <button
-              onClick={handleDeleteConfirm}
-              className="bg-red-500 text-white px-4 py-2 rounded mr-2"
-            >
-              ಹೌದು
-            </button>
-            <button
-              onClick={() => setIsDeletePopupOpen(false)}
-              className="bg-gray-300 text-black px-4 py-2 rounded"
-            >
-              ಇಲ್ಲ
-            </button>
-          </div>
-        </div>
-      )}
+      <Dialog open={isPopupOpen} onOpenChange={setIsPopupOpen}>
+        <DialogContent className="bg-zinc-900 border border-zinc-800 text-white sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold text-orange-400">{isEditMode ? 'ಮುಖ್ಯ ಸದಸ್ಯರನ್ನು ಬದಲಿಸಿ' : 'ಮುಖ್ಯ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ'}</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+            <div className="space-y-4">
+              <div>
+                <label className="text-xs text-gray-400 mb-1 block">ಪದನಾಮ (Designation/Post)</label>
+                <Input placeholder="e.g. ಅಧ್ಯಕ್ಷರು" value={post} onChange={(e) => setPost(e.target.value)} className="bg-black/50 border-white/10 text-white focus:ring-orange-500/50" required />
+              </div>
+              <div>
+                <label className="text-xs text-gray-400 mb-1 block">ಹೆಸರು (Name)</label>
+                <Input placeholder="Name of the member" value={name} onChange={(e) => setName(e.target.value)} className="bg-black/50 border-white/10 text-white focus:ring-orange-500/50" required />
+              </div>
+              <div className="pt-2">
+                <UploadComponent onUploadComplete={handleUploadComplete} resetUpload={() => setUploadUrl('')} />
+              </div>
+            </div>
+            <DialogFooter className="pt-4">
+              <Button type="submit" disabled={isSubmitting} className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold">
+                {isSubmitting ? "ಉಳಿಸಲಾಗುತ್ತಿದೆ..." : (isEditMode ? "ಅಪ್‌ಡೇಟ್ (Update)" : "ಸಮರ್ಪಿಸಿ (Submit)")}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isDeletePopupOpen} onOpenChange={setIsDeletePopupOpen}>
+        <DialogContent className="bg-zinc-900 border border-zinc-800 text-white sm:max-w-[350px]">
+          <DialogHeader><DialogTitle>Confirm Delete</DialogTitle></DialogHeader>
+          <p className="text-sm text-gray-400 py-4">Are you sure you want to remove this core committee member?</p>
+          <DialogFooter className="flex gap-2">
+            <Button variant="ghost" onClick={() => setIsDeletePopupOpen(false)} className="flex-1 border border-white/10">No</Button>
+            <Button variant="destructive" onClick={handleDeleteConfirm} className="flex-1">Yes, Delete</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

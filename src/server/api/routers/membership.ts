@@ -1,12 +1,12 @@
 import type { MemType } from "@prisma/client";
 import {
   createTRPCRouter,
-  protectedProcedure,
+  adminProcedure,
 } from "~/server/api/trpc";
 import { z } from "zod";
 
 export const membershipRouter = createTRPCRouter({
-  addMember: protectedProcedure
+  addMember: adminProcedure
     .input(
       z.object({
         name: z.string().min(1, "Name is required"),
@@ -37,7 +37,7 @@ export const membershipRouter = createTRPCRouter({
     }),
 
   // Delete a member
-  deleteMembership: protectedProcedure
+  deleteMembership: adminProcedure
     .input(
       z.object({
         id: z.number().min(1, "Member ID is required"),
@@ -50,13 +50,13 @@ export const membershipRouter = createTRPCRouter({
 
       return { message: "Member deleted successfully" };
     }),
-    getAllMembers: protectedProcedure.query(async ({ ctx }) => {
+    getAllMembers: adminProcedure.query(async ({ ctx }) => {
       const members = await ctx.db.memberships.findMany({  
       });
       return members ?? [];
     }),
 
-    updateMembership: protectedProcedure
+    updateMembership: adminProcedure
     .input(
       z.object({
         id: z.number().min(1, 'ID is required'),
@@ -81,7 +81,7 @@ export const membershipRouter = createTRPCRouter({
       return updatedMembership;
     }),
 
-    updateMembershipwithPhoto: protectedProcedure
+    updateMembershipwithPhoto: adminProcedure
     .input(
       z.object({
         id: z.number().min(1, 'ID is required'),

@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { createTRPCRouter, protectedProcedure, publicProcedure } from "~/server/api/trpc";
+import { createTRPCRouter, adminProcedure, publicProcedure } from "~/server/api/trpc";
 
 export const hallBookingRouter = createTRPCRouter({
-  addHallBooking: protectedProcedure
+  addHallBooking: adminProcedure
     .input(
       z.object({
         BookingDate: z.string(),
@@ -23,7 +23,7 @@ export const hallBookingRouter = createTRPCRouter({
       });
       return hallBooking;
     }),
-    getAllHallBookings: protectedProcedure
+    getAllHallBookings: adminProcedure
     .input(
       z.object({
         limit: z.number().min(1).default(10),
@@ -41,7 +41,7 @@ export const hallBookingRouter = createTRPCRouter({
       return booking ?? [];
     }),
   
-  deleteHallBooking: protectedProcedure
+  deleteHallBooking: adminProcedure
   .input(
     z.object({
       id: z.number().min(1, "Booking ID is required"),

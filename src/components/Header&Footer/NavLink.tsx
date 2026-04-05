@@ -11,7 +11,7 @@ interface NavLinkProps {
 }
 
 const NavLink: FC<NavLinkProps> = ({ href, label, active, onClick, className = "" }) => {
-  const activeClass = active ? "bg-gradient-to-r from-orange-400 to-white text-transparent bg-clip-text" : "";
+  const activeClass = active ? "bg-linear-to-r from-orange-400 to-white text-transparent bg-clip-text" : "";
   return (
     <Link href={href} className={`${activeClass} ${className}`} onClick={onClick}>
       {label}

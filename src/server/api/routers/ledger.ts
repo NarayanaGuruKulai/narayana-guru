@@ -1,12 +1,12 @@
 import type { TransactionType } from "@prisma/client";
 import {
   createTRPCRouter,
-  protectedProcedure,
+  adminProcedure,
 } from "~/server/api/trpc";
 import { z } from "zod";
 
 export const ledgerRouter = createTRPCRouter({
-  addLedger: protectedProcedure
+  addLedger: adminProcedure
     .input(
       z.object({
         date: z.string().min(1),
@@ -29,7 +29,7 @@ export const ledgerRouter = createTRPCRouter({
 
       return newLedger;
     }),
-  deleteLedger: protectedProcedure
+  deleteLedger: adminProcedure
     .input(
       z.object({
         id: z.number().min(1, "Ledger ID is required"),
@@ -44,7 +44,7 @@ export const ledgerRouter = createTRPCRouter({
     }),
 
 
-    getAllLedger: protectedProcedure
+    getAllLedger: adminProcedure
   .input(
     z.object({
       type: z.enum(["incoming", "outgoing"]),

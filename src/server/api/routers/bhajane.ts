@@ -1,12 +1,12 @@
 import {
   createTRPCRouter,
-  protectedProcedure,
+  adminProcedure,
   publicProcedure,
 } from "~/server/api/trpc";
 import { z } from "zod";
 
 export const bhajaneRouter = createTRPCRouter({
-  addBhajane: protectedProcedure
+  addBhajane: adminProcedure
     .input(
       z.object({
         name: z.string().min(1, "Name is required"),
@@ -25,7 +25,7 @@ export const bhajaneRouter = createTRPCRouter({
     }),
 
 
-  deleteBhajane: protectedProcedure
+  deleteBhajane: adminProcedure
     .input(
       z.object({
         id: z.number().min(1, "Member ID is required"),

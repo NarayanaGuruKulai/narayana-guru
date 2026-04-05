@@ -1,196 +1,111 @@
-// src/pages/admin.tsx
-import React, { useEffect, useState } from 'react';
-import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/router';
-import Memberships from '~/components/Tabs/Memberships';
-import Ledger from '~/components/Tabs/Ledger';
-import Bhajane from '~/components/Tabs/Bhajane';
-import HallBooking from '~/components/Tabs/HallBooking';
-import Gallery from '~/components/Tabs/Gallery';
-import Committee from '~/components/Tabs/Committee';
-import useUserRole from '~/hooks/useUserRole';
-import User from '~/components/Tabs/User';
+import React, { useEffect, useState } from "react";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/router";
+import Memberships from "~/components/Tabs/Memberships";
+import Ledger from "~/components/Tabs/Ledger";
+import Bhajane from "~/components/Tabs/Bhajane";
+import HallBooking from "~/components/Tabs/HallBooking";
+import Gallery from "~/components/Tabs/Gallery";
+import Committee from "~/components/Tabs/Committee";
+import useUserRole from "~/hooks/useUserRole";
+import User from "~/components/Tabs/User";
+import { Card, CardContent } from "~/components/ui/card";
+import { Button } from "~/components/ui/button";
 
+const tabs = [
+  { id: "memberships", label: "ಸದಸ್ಯತ್ವಗಳು" },
+  { id: "ledger", label: "ಲೆಡ್ಜರ್" },
+  { id: "bhajane", label: "ಭಜನೆ" },
+  { id: "hallbooking", label: "ಹಾಲ್ ಬುಕಿಂಗ್" },
+  { id: "gallery", label: "ಗ್ಯಾಲರಿ" },
+  { id: "committee", label: "ಸಮಿತಿ" },
+  { id: "user", label: "ಅಧಿಕಾರ" },
+];
 
-const Dashboard = () => {
+export default function Dashboard() {
   const userRole = useUserRole();
-  const [activeTab, setActiveTab] = useState<string>(''); // Start with no active tab
-  const [showMessageOnce, setShowMessageOnce] = useState(true); // Control the default message
+  const [activeTab, setActiveTab] = useState<string>("");
   const router = useRouter();
   const { data: session, status } = useSession();
-  useEffect(() => {
-    if (status === 'unauthenticated') {
-      void router.push('/unauthorized');
-    }
 
-    if (status === 'authenticated' && session?.user?.role === 'user') {
-      void router.push('/unauthorized');
+  useEffect(() => {
+    if (status === "unauthenticated") {
+      void router.push("/unauthorized");
+    }
+    if (status === "authenticated" && session?.user?.role === "user") {
+      void router.push("/unauthorized");
     }
   }, [session, status, router]);
 
-
   const renderComponent = () => {
-    if (activeTab === 'memberships') return <div><Memberships/></div>;
-    if (activeTab === 'ledger') return <div><Ledger/></div>;
-    if (activeTab === 'bhajane') return <div><Bhajane/></div>;
-    if (activeTab === 'hallbooking') return <div><HallBooking/></div>;
-    if (activeTab === 'gallery') return <div><Gallery/></div>;
-    if (activeTab === 'committee') return <div><Committee/></div>
-    if (activeTab === 'user') return <div><User/></div>
-    
-
-    if (showMessageOnce) {
-      return (
-        <div className="text-center mt-20 text-lg">
-          <h1 className="text-center text-4xl font-bold mb-8 text-white">
-          ಹೇ {session?.user.name}
-          </h1>
-          <p className="text-blue-400">
-          ವಿಭಿನ್ನ ವಿವರಗಳಿಗೆ ತೆರೆಯಲು<span className="text-yellow-500"> ಟ್ಯಾಬ್ಗಳನ್ನು </span> ಬಳಸಿರಿ
-          </p>
-          <p className="text-gray-300 mt-2">
-          ನಿಮ್ಮ ಎಲ್ಲಾ ಅಗತ್ಯಗಳನ್ನು ಪೂರೈಸಿದ್ದೇವೆ
-          </p>
-        </div>
-      );
+    switch (activeTab) {
+      case "memberships": return <Memberships />;
+      case "ledger": return <Ledger />;
+      case "bhajane": return <Bhajane />;
+      case "hallbooking": return <HallBooking />;
+      case "gallery": return <Gallery />;
+      case "committee": return <Committee />;
+      case "user": return <User />;
+      default:
+        return (
+          <div className="flex flex-col items-center justify-center h-full space-y-4">
+            <h1 className="text-5xl font-extrabold tracking-tight text-transparent bg-clip-text bg-linear-to-r from-orange-400 to-yellow-600 drop-shadow-xs">
+              ಹೇ {session?.user.name}
+            </h1>
+            <p className="text-xl text-gray-300">
+              ವಿಭಿನ್ನ ವಿವರಗಳಿಗೆ ತೆರೆಯಲು <span className="text-yellow-500 font-bold">ಟ್ಯಾಬ್ಗಳನ್ನು</span> ಬಳಸಿರಿ
+            </p>
+            <p className="text-md text-gray-400">ನಿಮ್ಮ ಎಲ್ಲಾ ಅಗತ್ಯಗಳನ್ನು ಪೂರೈಸಿದ್ದೇವೆ</p>
+          </div>
+        );
     }
   };
 
-  const renderTabNavigation = () => (
-    <div className="flex flex-col mb-4 gap-5">
-      <h3 className='my-5 text-center'>ಟ್ಯಾಬ್ಗಳು ↓</h3>
-      {userRole === 'admin' && (
-        <button
-          onClick={() => {
-            setActiveTab('memberships');
-            setShowMessageOnce(false);
-          }}
-          className={`flex-1 text-center p-2 rounded-lg font-BebasNeue text-lg ${
-            activeTab === 'memberships'
-              ? 'bg-gradient-to-r from-orange-400 to-gray-900 text-white'
-              : 'bg-gray-800 text-gray-300 hover:bg-gradient-to-r from-orange-400 to-gray-900'
-          } transition duration-200`}  
-        >
-          
-        ಸದಸ್ಯತ್ವಗಳು
-        </button>
-      )}
-      {userRole === 'admin' && (
-        <button
-          onClick={() => {
-            setActiveTab('ledger');
-            setShowMessageOnce(false);
-          }}
-          className={`flex-1 text-center p-2 rounded-lg font-BebasNeue text-lg ${
-            activeTab === 'ledger'
-              ? 'bg-gradient-to-r from-orange-400 to-gray-900 text-white'
-              : 'bg-gray-800 text-gray-300 hover:bg-gradient-to-r from-orange-400 to-gray-900'
-          } transition duration-200`}                
-        >
-          ಲೆಡ್ಜರ್
-        </button>
-      )}
-
-        {(userRole === 'admin') && (
-        <button
-        onClick={() => {
-          setActiveTab('bhajane');
-          setShowMessageOnce(false);
-        }}
-        className={`relative flex items-center justify-center gap-2 text-center p-2 rounded-lg  font-BebasNeue text-lg ${
-          activeTab === 'bhajane'
-              ? 'bg-gradient-to-r from-orange-400 to-gray-900 text-white'
-              : 'bg-gray-800 text-gray-300 hover:bg-gradient-to-r from-orange-400 to-gray-900'
-          } transition duration-200`}  
-      >
-        ಭಜನೆ
-      </button>
-      
-      )}
-
-      {(userRole === 'admin') && (
-        <button
-        onClick={() => {
-          setActiveTab('hallbooking');
-          setShowMessageOnce(false);
-        }}
-        className={`relative flex items-center justify-center gap-2 text-center p-2 rounded-lg  font-BebasNeue text-lg ${
-          activeTab === 'hallbooking'
-              ? 'bg-gradient-to-r from-orange-400 to-gray-900 text-white'
-              : 'bg-gray-800 text-gray-300 hover:bg-gradient-to-r from-orange-400 to-gray-900'
-          } transition duration-200`}  
-      >
-        ಹಾಲ್ ಬುಕಿಂಗ್
-      </button>
-      
-      )}
-
-{(userRole === 'admin') && (
-        <button
-        onClick={() => {
-          setActiveTab('gallery');
-          setShowMessageOnce(false);
-        }}
-        className={`relative flex items-center justify-center gap-2 text-center p-2 rounded-lg  font-BebasNeue text-lg ${
-          activeTab === 'gallery'
-              ? 'bg-gradient-to-r from-orange-400 to-gray-900 text-white'
-              : 'bg-gray-800 text-gray-300 hover:bg-gradient-to-r from-orange-400 to-gray-900'
-          } transition duration-200`}  
-      >
-        ಗ್ಯಾಲರಿ
-      </button>
-      
-      )}
-
-{(userRole === 'admin') && (
-        <button
-        onClick={() => {
-          setActiveTab('committee');
-          setShowMessageOnce(false);
-        }}
-        className={`relative flex items-center justify-center gap-2 text-center p-2 rounded-lg  font-BebasNeue text-lg ${
-          activeTab === 'committee'
-              ? 'bg-gradient-to-r from-orange-400 to-gray-900 text-white'
-              : 'bg-gray-800 text-gray-300 hover:bg-gradient-to-r from-orange-400 to-gray-900'
-          } transition duration-200`}  
-      >
-       ಸಮಿತಿ
-      </button>
-      
-      )}
-
-{(userRole === 'admin') && (
-        <button
-        onClick={() => {
-          setActiveTab('user');
-          setShowMessageOnce(false);
-        }}
-        className={`relative flex items-center justify-center gap-2 text-center p-2 rounded-lg  font-BebasNeue text-lg ${
-          activeTab === 'user'
-              ? 'bg-gradient-to-r from-orange-400 to-gray-900 text-white'
-              : 'bg-gray-800 text-gray-300 hover:bg-gradient-to-r from-orange-400 to-gray-900'
-          } transition duration-200`}  
-      >
-       ಅಧಿಕಾರ
-      </button>
-      
-      )}
-    </div>
-  );
+  if (status === "loading" || userRole !== "admin") {
+    return <div className="min-h-screen bg-[#09090b] flex items-center justify-center text-white">Loading...</div>;
+  }
 
   return (
-    <div className="flex flex-col md:flex-row bg-zinc-800 text-white min-h-screen ">
+    <div className="flex flex-col md:flex-row min-h-screen bg-[#09090b] text-gray-100 font-sans selection:bg-orange-500/30">
       {/* Sidebar */}
-      <div className="md:w-48 w-full p-4 bg-zinc-900 bg-cover bg-opacity-100">
-        {renderTabNavigation()}
-      </div>
+      <aside className="md:w-64 w-full bg-black/40 backdrop-blur-xl border-r border-white/10 p-6 flex flex-col items-center space-y-8 sticky top-0 md:h-screen z-10 shadow-2xl">
+        <div className="text-center w-full pb-4 border-b border-white/10">
+          <h2 className="text-2xl font-bold tracking-widest text-white/90 uppercase">Dashboard</h2>
+          <p className="text-xs text-orange-400/80 mt-1">Admin Portal</p>
+        </div>
 
-      {/* Content Area */}
-      <div className="md:w-5/6 w-full min-h-screen p-4">
-        {renderComponent()}
-      </div>
+        <nav className="w-full flex-1 flex flex-col justify-start space-y-3">
+          {tabs.map((tab) => (
+            <Button
+              key={tab.id}
+              variant={activeTab === tab.id ? "default" : "ghost"}
+              className={`w-full justify-start text-lg h-12 transition-all duration-300 ${
+                activeTab === tab.id
+                  ? "bg-linear-to-r from-orange-500 to-yellow-500 text-black font-bold shadow-[0_0_15px_rgba(249,115,22,0.3)] hover:from-orange-400 hover:to-yellow-400"
+                  : "text-gray-400 hover:text-white hover:bg-white/5"
+              }`}
+              onClick={() => setActiveTab(tab.id)}
+            >
+              {tab.label}
+            </Button>
+          ))}
+        </nav>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 relative overflow-hidden">
+        {/* Subtle background glow effect */}
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-orange-500/10 rounded-full blur-[120px] pointer-events-none" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-yellow-500/10 rounded-full blur-[120px] pointer-events-none" />
+
+        <div className="h-full p-6 md:p-10 relative z-10 w-full overflow-y-auto">
+          <Card className="min-h-[80vh] bg-black/40 backdrop-blur-lg border-white/10 shadow-2xl overflow-hidden rounded-2xl w-full">
+            <CardContent className="p-0 sm:p-4 h-full">
+              {renderComponent()}
+            </CardContent>
+          </Card>
+        </div>
+      </main>
     </div>
   );
-};
-
-export default Dashboard;
+}

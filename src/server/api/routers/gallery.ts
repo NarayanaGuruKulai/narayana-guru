@@ -1,9 +1,9 @@
-import { createTRPCRouter, protectedProcedure, publicProcedure } from "~/server/api/trpc";
+import { createTRPCRouter, adminProcedure, publicProcedure } from "~/server/api/trpc";
 import { z } from "zod";
 
 export const galleryRouter = createTRPCRouter({
   // Add a new image to the gallery
-  addImage: protectedProcedure
+  addImage: adminProcedure
     .input(
       z.object({
         imagePath: z.string().min(1, "Image URL is required"), // URL of the image
@@ -46,7 +46,7 @@ export const galleryRouter = createTRPCRouter({
 
 
   // Optional: Delete an image from the gallery
-  deleteImage: protectedProcedure
+  deleteImage: adminProcedure
     .input(
       z.object({
         id: z.number().min(1, "Image ID is required"), // ID of the image to delete

@@ -2,38 +2,37 @@ import React, { useState } from 'react';
 import UploadComponent from '../UploadComponent';
 import { api } from '~/utils/api';
 import Image from 'next/image';
-import toast from 'react-hot-toast';
+import { toast } from 'sonner';
 import { MdDelete } from 'react-icons/md';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/components/ui/table";
+import { Button } from "~/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "~/components/ui/dialog";
+import { ScrollArea } from "~/components/ui/scroll-area";
 
 const Gallery: React.FC = () => {
   const addImage = api.gallery.addImage.useMutation();
   const deleteImage = api.gallery.deleteImage.useMutation();
-  const [limit, setLimit] = useState(10); 
-  const { data: gallery, isLoading: galleryLoading, isError: galleryError, refetch } = api.gallery.getAllGalleryList.useQuery({limit});
+  const [limit, setLimit] = useState(10);
+  const { data: gallery, isLoading: galleryLoading, isError: galleryError, refetch } = api.gallery.getAllGalleryList.useQuery({ limit });
+  
   const [isDeletePopupOpen, setIsDeletePopupOpen] = useState(false);
-  const [selectedMemberId, setSelectedMemberId] = useState<number | null>(null); // Updated type to string
+  const [selectedImageId, setSelectedImageId] = useState<number | null>(null);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
-  const [uploadUrl, setUploadUrl] = useState<string>(''); // Ensure it's always a string
+  const [uploadUrl, setUploadUrl] = useState<string>('');
   const [uploadDate] = useState<string>(new Date().toISOString().split('T')[0] ?? '');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const toastStyle = {
-    style: {
-      borderRadius: '10px',
-      background: 'black',
-      color: 'white',
-    },
-  };
 
-  // Handle image upload completion
   const handleUploadComplete = (url: string | undefined) => {
     if (url) {
       setUploadUrl(url);
+      toast.success('Image uploaded to server');
     } else {
-      toast.error('Failed to upload image. Please try again.', toastStyle);
+      toast.error('Failed to upload image. Please try again.');
     }
   };
+
   const handleShowMore = () => {
-    setLimit((prev) => prev + 10); // Increase limit by 20
+    setLimit((prev) => prev + 10);
   };
 
   const handleAddImageClick = () => {
@@ -42,153 +41,142 @@ const Gallery: React.FC = () => {
 
   const handlePopupClose = () => {
     setIsPopupOpen(false);
-    setUploadUrl(''); // Reset the upload URL when closing
+    setUploadUrl('');
   };
 
   const handleDeleteClick = (id: number) => {
-    setSelectedMemberId(id);
+    setSelectedImageId(id);
     setIsDeletePopupOpen(true);
   };
 
   const handleDeleteConfirm = async () => {
-    if (!selectedMemberId) return;
-
+    if (!selectedImageId) return;
     try {
-      await deleteImage.mutateAsync({ id: selectedMemberId });
-      toast.success('Image deleted successfully', toastStyle);
-      setSelectedMemberId(null);
+      await deleteImage.mutateAsync({ id: selectedImageId });
+      toast.success('Image deleted successfully');
+      setSelectedImageId(null);
       setIsDeletePopupOpen(false);
       void refetch();
     } catch {
-      toast.error('Failed to delete the Image', toastStyle);
+      toast.error('Failed to delete the Image');
     }
   };
-  // Form submit for adding image to the gallery
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    // Check if image is uploaded
     if (!uploadUrl) {
-      toast.error('Please upload an image.', toastStyle);
+      toast.error('Please upload an image.');
       return;
     }
     setIsSubmitting(true);
     try {
-      const result = await addImage.mutateAsync({
+      await addImage.mutateAsync({
         imagePath: uploadUrl,
         uploadDate,
       });
-
-      console.log('Image added to gallery:', result);
-      setIsPopupOpen(false); // Close popup after success
-      setUploadUrl(''); // Reset upload URL
-      await refetch(); // Await the refetch to ensure it's resolved before continuing
+      handlePopupClose();
+      void refetch();
       toast.success('Image Added to Gallery');
     } catch (error) {
-      console.error('Error:', error); // Log error to console
-      toast.error('Error adding image to gallery', toastStyle);
+      toast.error('Error adding image to gallery');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="p-4">
-      <h2 className="flex justify-center text-3xl text-bold mb-8 py-5 text-center">ಗ್ಯಾಲರಿ ನಿರ್ವಹಣೆ</h2>
-      <div className="mb-4 flex gap-2 flex-wrap">
-        <button
-          onClick={handleAddImageClick}
-          className="p-2 border border-slate-700 rounded-xl w-32 text-white h-12 bg-black font-BebasNeue"
-        >
-          ಗ್ಯಾಲರಿ ಸೇರಿಸಿ
-        </button>
-        <button
-          onClick={handleShowMore}
-          className="p-2 border border-slate-700 rounded-xl w-44 text-white h-12 bg-black font-BebasNeue"
-        >
-          ಹೆಚ್ಚು ತೋರಿಸು
-        </button>
+    <div className="p-2 space-y-6 animate-in fade-in zoom-in-95 duration-300 w-full text-white">
+      <div className="flex flex-col sm:flex-row gap-4 items-center justify-between bg-black/20 p-4 rounded-xl border border-white/5">
+        <div className="flex gap-3">
+          <Button onClick={handleAddImageClick} className="bg-linear-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-black font-bold border-0 shadow-lg">
+            ಗ್ಯಾಲರಿ ಸೇರಿಸಿ (Add Image)
+          </Button>
+          <Button variant="outline" onClick={handleShowMore} className="border-white/10 hover:bg-white/5 text-white">
+            ಹೆಚ್ಚು ತೋರಿಸು (Show More)
+          </Button>
+        </div>
+        <div className="text-sm text-gray-400">
+           Gallery Items: <span className="text-orange-400 font-bold">{gallery?.length ?? 0}</span>
+        </div>
       </div>
 
-      {galleryLoading ? (
-        <div className="text-center text-white">ಗ್ಯಾಲರಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ...</div>
-      ) : galleryError ? (
-        <div className="text-center text-red-500">ಗ್ಯಾಲರಿಯನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</div>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="min-w-full border border-gray-300">
-            <thead className="bg-white">
-              <tr>
-                <th className="text-black border py-2 px-4 border-b border-slate-700 text-center">ಫೋಟೋ</th>
-                <th className="text-black border py-2 px-4 border-b border-slate-700 text-center">ಅಪ್ಲೋಡ್ ದಿನಾಂಕ</th>
-                <th className="text-black border py-2 px-4 border-b border-slate-700 text-center">ಅಳಿಸಿ</th>
-              </tr>
-            </thead>
-            <tbody>
-              {gallery?.map((item) => (
-                <tr key={item.id} className="hover:bg-gray-50 hover:text-black">
-                  <td className="py-2 px-4 border-b border-slate-700 text-center flex justify-center">
-                    <Image src={item.imagePath} alt="Uploaded Image" width={32} height={32} className="h-32 w-32 object-cover" />
-                  </td>
-                  <td className="py-2 px-4 border-b border-slate-700 text-center">
-                    {new Date(item.uploadDate).toLocaleDateString()} {/* Convert to string */}
-                  </td>
-                  <td className="py-2 px-4 border-b border-slate-700 text-center">
-                    <button
-                      onClick={() => handleDeleteClick(item.id)}
-                      className="bg-red-500 text-white px-3 py-1 rounded"
-                    >
-                      <MdDelete/>
-                    </button>
-                  </td>
-                </tr>
+      <div className="rounded-xl border border-white/10 bg-black/20 backdrop-blur-xs overflow-hidden">
+        <ScrollArea className="h-[600px] w-full">
+          <Table>
+            <TableHeader className="bg-black/40 sticky top-0 z-10">
+              <TableRow className="border-b-white/10 hover:bg-transparent">
+                <TableHead className="text-gray-300 text-center w-40">ಫೋಟೋ (Photo)</TableHead>
+                <TableHead className="text-gray-300">ದಿನಾಂಕ (Date)</TableHead>
+                <TableHead className="text-gray-300 text-center w-24">Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {galleryLoading ? (
+                <TableRow><TableCell colSpan={3} className="text-center p-8 text-gray-500">Loading...</TableCell></TableRow>
+              ) : galleryError ? (
+                <TableRow><TableCell colSpan={3} className="text-center p-8 text-red-500">Error loading gallery.</TableCell></TableRow>
+              ) : gallery?.map((item) => (
+                <TableRow key={item.id} className="border-b border-white/5 hover:bg-white/5 transition-colors">
+                  <TableCell className="p-4 flex justify-center">
+                    <div className="relative h-32 w-32 rounded-lg overflow-hidden border border-white/10 shadow-xl group">
+                      <Image src={item.imagePath} alt="Gallery item" fill className="object-cover transition-transform duration-500 group-hover:scale-110" />
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-gray-400 font-mono text-sm">
+                    {new Date(item.uploadDate).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    <Button variant="ghost" size="icon" onClick={() => handleDeleteClick(item.id)} className="text-red-400 hover:text-red-500 hover:bg-red-500/10">
+                      <MdDelete className="h-5 w-5" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              {gallery?.length === 0 && (
+                <TableRow><TableCell colSpan={3} className="text-center p-8 text-gray-500">No images found</TableCell></TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </ScrollArea>
+      </div>
 
-      {isPopupOpen && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 backdrop-blur z-50">
-          <div className="bg-black p-10 rounded-3xl shadow-lg relative text-center w-96">
-            <h2 className="text-2xl font-bold text-white mb-4">ಗ್ಯಾಲರಿ ಸೇರಿಸಿ</h2>
-            <button onClick={handlePopupClose} className="absolute top-4 right-6 text-white text-2xl p-5" aria-label="Close popup">
-              &times;
-            </button>
-            <form onSubmit={handleSubmit}>
-              <label className="block mt-5 mb-2 text-white text-left">Upload Image:</label>
+      <Dialog open={isPopupOpen} onOpenChange={setIsPopupOpen}>
+        <DialogContent className="bg-zinc-900 border border-zinc-800 text-white sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-bold text-orange-400">ಗ್ಯಾಲರಿ ಸೇರಿಸಿ</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="space-y-6 mt-4">
+            <div className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-white/10 rounded-xl bg-black/40">
               <UploadComponent onUploadComplete={handleUploadComplete} resetUpload={() => setUploadUrl('')} />
+              {uploadUrl && (
+                <div className="mt-4 relative h-24 w-24 rounded-lg overflow-hidden border border-orange-500/50">
+                  <Image src={uploadUrl} alt="Preview" fill className="object-cover" />
+                </div>
+              )}
+            </div>
+            <DialogFooter>
+              <Button type="submit" disabled={isSubmitting} className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold h-12">
+                {isSubmitting ? "ಸಮರ್ಪಿಸುತ್ತಿದೆ..." : "ಸಮರ್ಪಿಸಿ (Submit)"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
-              <button type="submit"  
-              className="w-full bg-blue-600 text-white p-2 my-2 rounded "
-              disabled={isSubmitting}
-              >
-              {isSubmitting ? 'ಸಮರ್ಪಿಸುತ್ತಿದೆ...' : 'ಸಮರ್ಪಿಸಿ'}
-              </button>
-            </form>
+      <Dialog open={isDeletePopupOpen} onOpenChange={setIsDeletePopupOpen}>
+        <DialogContent className="bg-zinc-900 border border-zinc-800 text-white sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle className="text-xl">Are you absolutely sure?</DialogTitle>
+          </DialogHeader>
+          <div className="py-4">
+            <p className="text-gray-400">This action cannot be undone. This will permanently delete the image from the gallery.</p>
           </div>
-        </div>
-      )}
-
-{isDeletePopupOpen && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 backdrop-blur z-50">
-          <div className="bg-black p-6 rounded shadow-lg text-center">
-            <p className="mb-4">ನೀವು ಅತಿಕ್ರಮಿಸಲು ಇಚ್ಛಿಸುತ್ತಿದ್ದೀರಾ?</p>
-            <button
-              onClick={handleDeleteConfirm}
-              className="bg-red-500 text-white px-4 py-2 rounded mr-2"
-            >
-              ಹೌದು
-            </button>
-            <button
-              onClick={() => setIsDeletePopupOpen(false)}
-              className="bg-gray-300 text-black px-4 py-2 rounded"
-            >
-              ಇಲ್ಲ
-            </button>
-          </div>
-        </div>
-      )}
+          <DialogFooter className="flex gap-2 sm:justify-between">
+            <Button variant="ghost" onClick={() => setIsDeletePopupOpen(false)} className="text-gray-300 hover:text-white hover:bg-white/10 border border-white/10">Cancel</Button>
+            <Button variant="destructive" onClick={handleDeleteConfirm} className="bg-red-500 hover:bg-red-600 text-white">Delete</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

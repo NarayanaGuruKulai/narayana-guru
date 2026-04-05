@@ -1,44 +1,60 @@
-import { isMobile, isTablet, isDesktop } from 'react-device-detect';
-import { Box, ImageList, ImageListItem } from "@mui/material";
 import { api } from '~/utils/api';
 import Image from 'next/image';
 
 const Gallery = () => {
-  const devicecol = isMobile ? 3 : isTablet ? 3 : isDesktop ? 4 : 5;
   const { data: images, isLoading, error } = api.gallery.getAllGallery.useQuery();
-  if (isLoading) return <p>Loading...</p>;
-  if (error) return <p className="text-white text-center">Error loading images: {error?.message}</p>;
-  if (!images) return <p className="text-white text-center">No images available.</p>;
 
   return (
-    <div className="p-6 bg-black min-h-screen">
-      <h1 className="text-2xl md:text-5xl text-center mt-4 md:mb-4 md:mt-8 z-20 mb-20">
-      ಗ್ಯಾಲರಿ
-      </h1>
-      <main className='flex justify-center items-center my-10'>
-        <Box sx={{
-          width: '100vw',
-          overflowY: 'visible',
-          scrollbarWidth: 'none',
-          '&::-webkit-scrollbar': { display: 'none' },
-          WebkitOverflowScrolling: 'touch',
-        }}>
-          <ImageList variant="masonry" cols={devicecol} gap={8}>
+    <div className="p-4 md:p-8 max-w-7xl mx-auto min-h-screen animate-in fade-in zoom-in-95 duration-500">
+      <div className="text-center mb-10 space-y-2">
+        <h1 className="text-3xl md:text-5xl font-bold bg-linear-to-r from-orange-400 to-yellow-500 bg-clip-text text-transparent">
+          ಗ್ಯಾಲರಿ (Gallery)
+        </h1>
+        <p className="text-gray-400">ನಮ್ಮ ಸಮುದಾಯದ ಕಾರ್ಯಕ್ರಮಗಳ ತುಣುಕುಗಳು</p>
+      </div>
+
+      {isLoading ? (
+        <div className="flex justify-center items-center h-64">
+          <div className="text-orange-400 animate-pulse text-xl">ಲೋಡ್ ಆಗುತ್ತಿದೆ (Loading)...</div>
+        </div>
+      ) : error ? (
+        <div className="p-8 text-center text-red-400 bg-red-500/10 rounded-xl border border-red-500/20 max-w-2xl mx-auto">
+          Error loading images: {error?.message}
+        </div>
+      ) : !images || images.length === 0 ? (
+        <div className="p-10 text-center text-gray-400 bg-white/5 rounded-xl border border-white/10 max-w-2xl mx-auto">
+          No images available yet.
+        </div>
+      ) : (
+        <main className="w-full">
+          <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4 space-y-4">
             {images.map((image) => (
-            <ImageListItem key={image.id}>
-                <Image
-                src={`${image.imagePath}?w=248&fit=crop&auto=format`}
-                alt={image.imagePath}
-                loading="lazy"
-                width={248}
-                height={0}
-                quality={20}
-                />
-          </ImageListItem>
+              <div 
+                key={image.id} 
+                className="break-inside-avoid rounded-xl overflow-hidden shadow-lg border border-white/10 bg-black/40 group relative cursor-pointer"
+              >
+                <div className="relative w-full overflow-hidden">
+                  <Image
+                    src={image.imagePath}
+                    alt="Gallery item"
+                    width={400}
+                    height={400}
+                    style={{ width: "100%", height: "auto" }}
+                    placeholder="blur"
+                    blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mO88uNXPQAIhAMqQ1f8LwAAAABJRU5ErkJggg=="
+                    className="transition-transform duration-700 ease-in-out group-hover:scale-110 object-cover"
+                  />
+                  <div className="absolute inset-0 bg-linear-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                    <span className="text-white text-xs font-medium tracking-wide drop-shadow-md">
+                      {new Date(image.uploadDate).toLocaleDateString()}
+                    </span>
+                  </div>
+                </div>
+              </div>
             ))}
-          </ImageList>
-        </Box>
-      </main>
+          </div>
+        </main>
+      )}
     </div>
   );
 };
