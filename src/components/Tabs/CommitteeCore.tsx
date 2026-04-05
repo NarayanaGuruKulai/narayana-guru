@@ -99,7 +99,7 @@ const CommitteeCore: React.FC = () => {
         }
         toast.success('Committee Core Updated');
       } else {
-        await addCommitteeCore.mutateAsync({ Post: post, Name: name, imagePath: uploadUrl || null });
+        await addCommitteeCore.mutateAsync({ Post: post, Name: name, imagePath: uploadUrl ?? undefined });
         toast.success('Committee Core Added');
       }
       handlePopupClose();

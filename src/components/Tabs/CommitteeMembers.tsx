@@ -94,7 +94,7 @@ const CommitteeMembers: React.FC = () => {
         }
         toast.success('Member updated');
       } else {
-        await addCommitteeMember.mutateAsync({ Name: name, imagePath: uploadUrl || null });
+        await addCommitteeMember.mutateAsync({ Name: name, imagePath: uploadUrl ?? undefined });
         toast.success('Member added');
       }
       handlePopupClose();

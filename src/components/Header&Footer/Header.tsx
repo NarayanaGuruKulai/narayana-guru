@@ -171,14 +171,14 @@ const Header: FC = () => {
         <div className="pt-4 border-t border-white/10 mt-auto">
           {!session ? (
             <Button
-              onClick={() => { signIn(); setIsOpen(false); }}
+              onClick={() => { void signIn(); setIsOpen(false); }}
               className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold h-12 text-lg rounded-xl shadow-lg shadow-orange-500/20"
             >
               Sign In
             </Button>
           ) : (
             <Button
-              onClick={() => { signOut(); setIsOpen(false); }}
+              onClick={() => { void signOut(); setIsOpen(false); }}
               variant="destructive"
               className="w-full h-12 text-lg rounded-xl bg-red-500/10 text-red-500 hover:bg-red-500/20 hover:text-red-400 border border-red-500/20"
             >
